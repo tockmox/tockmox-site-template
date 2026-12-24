@@ -5,7 +5,12 @@ of Tockmox** ... only what is yours: values, secrets, and your own
 applications. Upgrading Tockmox means changing `targetRevision` and syncing.
 Nothing here is touched by an upgrade.
 
-Pinned to **v0.9.0-rc1**.
+Pinned to **v0.9.0-rc4**.
+
+This template is for a site repository on **your own forge** (GitHub, GitLab or
+any other git host the cluster can reach). To keep the site in a forge that
+Tockmox runs inside the cluster, which is the installer's default, use the
+installer instead: see [Generating this instead](#generating-this-instead).
 
 ## Prerequisites
 
@@ -50,12 +55,28 @@ to replace a URL that is already yours. Nothing breaks, and the next person to
 read the page is misled by it.
 
 Every file that genuinely needs substituting is YAML: twelve for the repository
-URL, two for the domain.
+URL, three for the domain.
 
-**5.** Commit and push. ArgoCD reads your values over git, so this repository
-must be reachable from the cluster.
+**5.** Mint your secrets. Tockmox generates none, and nothing reports a missing
+one: the workloads come up and wait. From inside this repository, with a clone
+of Tockmox at the release pinned above:
 
-**6.** Apply the parent, and only the parent:
+```bash
+/path/to/tockmox/tools/mint-secrets.sh --context YOUR_KUBECONTEXT
+```
+
+It writes sealed files into `secrets/`. They include the sign-in secret of the
+Tockmox UI, the web console, which is on by default and answers at
+`tockmox.<internalDomain>`. If you do not want it, turn it off in both
+`site/values/ai.yaml` and `site/values/identity.yaml`, and add
+`--without-tockmox-ui`. Full detail: `docs/deployment/install.md`, "Phase 2.5",
+in the Tockmox repository.
+
+**6.** Commit and push. ArgoCD reads your values over git, so this repository
+must be reachable from the cluster. If it is private, give ArgoCD a read-only
+credential for it: `docs/deployment/install.md`, "Bring your own forge".
+
+**7.** Apply the parent, and only the parent:
 
 ```bash
 kubectl apply -f bootstrap/root.yaml
@@ -104,15 +125,19 @@ bootstrap/applications/     one Application per layer, plus site-secrets and
 ## Generating this instead
 
 `install/tockmox-install.sh` in the Tockmox repository produces this same
-layout from a config file, with your answers already filled in and validated
+layout from a config file that says `forge: external` under `site:`, with your answers already filled in and validated
 against a live cluster:
 
 ```bash
 ./install/tockmox-install.sh --config tockmox.yaml --dry-run
 ```
 
-Use whichever you prefer. The output is the same shape, down to the
-`repoURL` string: both write `https://github.com/tockmox/tockmox.git`, with
+Without that line the installer uses its default, the built-in forge: the site
+then lives inside the cluster, and there is no repository to create and no
+placeholder to replace.
+
+For your own forge, use whichever you prefer. The output is the same shape, down
+to the `repoURL` string: both write `https://github.com/tockmox/tockmox.git`, with
 the suffix. ArgoCD would not have cared either way (`util/git.NormalizeGitURL`
 strips `.git`, lowercases and trims before every repository, credential
 template and project `sourceRepos` match, at 2.6 and still at 3.5), but two

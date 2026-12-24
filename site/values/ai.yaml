@@ -1,3 +1,16 @@
 # Overrides for tockmox-ai. Globals are inherited from global.yaml.
 # Anything you set here wins.
+#
+# The Tockmox UI is on by default, and these are its sign-in endpoints. They
+# must be edited by hand whenever internalDomain or certIssuer changes ... http
+# when certIssuer is empty, https when it is set. To turn the UI off, add
+# "enabled: false" under tockmoxUi and turn off sso.apps.tockmoxUi in
+# identity.yaml.
+tockmoxUi:
+  config:
+    oidc:
+      issuer: https://auth.int.example.com/application/o/tockmox-ui
+      clientId: tockmox-ui
+      redirectUrl: https://tockmox.int.example.com/auth/callback
+
 apps: {}

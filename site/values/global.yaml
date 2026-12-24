@@ -46,3 +46,10 @@ global:
   # Pod and Service networks. k3s defaults shown.
   clusterCIDR: 10.42.0.0/16
   serviceCIDR: 10.43.0.0/16
+
+  # Where this repository lives. `external` is a forge of your own: GitHub,
+  # GitLab, or anything else ArgoCD can read over git. This template is that
+  # route. For the forge Tockmox can run inside the cluster (`built-in`),
+  # generate the site with the installer instead: changing this word alone does
+  # not create that forge.
+  siteForge: external
