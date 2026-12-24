@@ -1,3 +1,14 @@
 # Overrides for tockmox-identity. Globals are inherited from global.yaml.
 # Anything you set here wins.
+#
+# The Tockmox UI's sign-in. The UI is on by default. Its client secret
+# (tockmox-sso-tockmox-ui) has to exist before this layer syncs, or nobody can
+# sign in to the UI. tools/mint-secrets.sh in the Tockmox repository mints it with
+# the rest. If you do not want the UI, set this to false and tockmoxUi.enabled:
+# false in ai.yaml.
+sso:
+  apps:
+    tockmoxUi:
+      enabled: true
+
 apps: {}
