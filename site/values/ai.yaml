@@ -13,4 +13,10 @@ tockmoxUi:
       clientId: tockmox-ui
       redirectUrl: https://tockmox.int.example.com/auth/callback
 
+# Two people with the same email address stay two people in the chat console: the
+# second one is refused, not merged. Set this to true only while you move existing
+# chat accounts onto single sign-on (docs/administration/identity.md in tockmox).
+sso:
+  mergeAccountsByEmail: false
+
 apps: {}
